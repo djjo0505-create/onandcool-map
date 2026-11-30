@@ -7,6 +7,37 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js')
     .catch(console.error);
 }
+</script> <script>
+let installPrompt;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  installPrompt = e;
+});
+
+window.addEventListener('DOMContentLoaded', () => {
+  if (window.matchMedia('(display-mode: standalone)').matches || navigator.standalone) return;
+
+  const btn = document.createElement('button');
+  btn.textContent = '📲 온앤쿨 앱 설치하기';
+  btn.style.cssText = 'background:#176b59;color:white;padding:16px;font-size:18px;margin:12px 0;';
+
+  document.querySelector('header').appendChild(btn);
+
+  btn.onclick = async () => {
+    if (installPrompt) {
+      await installPrompt.prompt();
+      installPrompt = null;
+    } else if (/iPhone|iPad|iPod/.test(navigator.userAgent)) {
+      alert('사파리에서 하단 공유 버튼을 누른 후 홈 화면에 추가를 선택해 주세요.');
+    } else {
+      alert('크롬 오른쪽 상단 메뉴에서 앱 설치 또는 홈 화면에 추가를 선택해 주세요.');
+    }
+  };
+
+  window.addEventListener('appinstalled', () => {
+    btn.remove();
+  });
+});
 </script> <style>
 *{box-sizing:border-box}body{margin:0;background:#f5f7f2;color:#173d32;font:17px system-ui,sans-serif}header,main,footer{max-width:850px;margin:auto;padding:18px}header img{max-width:240px;width:70%;height:auto}h1{margin:12px 0 0;font-size:30px}h2{font-size:21px}section{background:white;border-radius:18px;padding:16px;margin:14px 0}#map{height:48vh;min-height:320px;border-radius:15px;background:#e5eee8}button,input,select,textarea{font:inherit;padding:12px;border-radius:10px;border:1px solid #b8cfc4;width:100%;margin:5px 0}button{background:#176b59;color:white;border:0}button:disabled{opacity:.5}label{display:block;margin-top:8px}article{border-bottom:1px solid #ddd;padding:14px 0}small{color:#52685e}nav{display:flex;gap:8px;flex-wrap:wrap}nav a{color:#176b59;padding:10px}p{line-height:1.5}
 [hidden]{display:none!important}nav button{width:auto;margin:0;padding:10px}dialog{width:min(92vw,420px);border:0;border-radius:18px;padding:20px;color:#173d32}dialog::backdrop{background:#0007}#list{max-height:380px;overflow:auto}#list article{padding:8px 0}#list summary{cursor:pointer;font-weight:600;padding:8px}#list a{display:inline-block;margin:8px 0}a{color:#176b59}body.large{font-size:21px}body.large h2{font-size:25px}.tools{display:flex;gap:8px}.tools button{flex:1}#weather{background:#e1efe8}#list{max-height:340px}summary{cursor:pointer;padding:8px}#nearStatus{font-size:.9em}
